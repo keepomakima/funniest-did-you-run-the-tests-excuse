@@ -13,13 +13,25 @@ JOKE = (
 )
 
 
+def validate_joke(text: str) -> None:
+    """Raise ValueError unless text is a clean one-line excuse."""
+    if not isinstance(text, str):
+        raise ValueError("joke must be a string")
+    if not text or text.strip() == "":
+        raise ValueError("joke must not be empty or whitespace only")
+    if "\n" in text or "\r" in text:
+        raise ValueError("joke must be a single line")
+    if len(text) > 140:
+        raise ValueError(f"joke too long: {len(text)} characters (max 140)")
+    if text != text.strip():
+        raise ValueError("joke must not have leading or trailing whitespace")
+    for ch in text:
+        if ord(ch) < 32 or ord(ch) == 127:
+            raise ValueError(f"joke contains a control character: U+{ord(ch):04X}")
+
+
 def main() -> None:
-    # Gate: the excuse must be one line of 1-140 characters.
-    if not 1 <= len(JOKE) <= 140 or not JOKE.strip():
-        raise ValueError(
-            f"JOKE fails the entry gate: {len(JOKE)} characters, "
-            "expected 1-140 characters"
-        )
+    validate_joke(JOKE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
